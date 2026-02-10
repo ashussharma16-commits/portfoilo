@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ashutosh Sharma | Interactive Portfolio</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      cursor:none;
+    }
+
+    body{
+      font-family:'Poppins',sans-serif;
+      background:#0b0b0b;
+      color:#fff;
+      overflow-x:hidden;
+    }
+
+    .cursor{
+      position:fixed;
+      width:0;
+      height:0;
+      border-top:7px solid transparent;
+      border-bottom:7px solid transparent;
+      border-right:14px solid white;
+      pointer-events:none;
+      z-index:9999;
+      transform:translate(-50%,-50%);
+      mix-blend-mode:difference;
+    }
+
+    .trail{
+      position:fixed;
+      width:6px;
+      height:6px;
+      border-radius:50%;
+      pointer-events:none;
+      opacity:0.8;
+      z-index:9998;
+      mix-blend-mode:difference;
+    }
+
+    canvas{
+      position:fixed;
+      inset:0;
+      z-index:-1;
+    }
+
+    .hero{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+
+    .hero h1{
+      font-size:3.5rem;
+      letter-spacing:2px;
+    }
+
+    .hero span{color:#00ffd5;}
+
+    .hero p{
+      margin-top:1rem;
+      opacity:.85;
+    }
+
+    section{padding:5rem 8%;}
+
+    h2{font-size:2rem;margin-bottom:2.5rem;}
+
+    .reveal{
+      opacity:0;
+      transform:translateY(40px);
+      transition:.9s ease;
+    }
+
+    .reveal.active{
+      opacity:1;
+      transform:none;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:2rem;
+    }
+
+    .card{
+      background:rgba(255,255,255,.08);
+      backdrop-filter:blur(14px);
+      border-radius:18px;
+      padding:2rem;
+      transition:.3s ease-out;
+      box-shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+
+    .card:hover{
+      transform:translateY(-14px) scale(1.04);
+      box-shadow:0 30px 70px rgba(0,0,0,.7);
+    }
+
+    .card h3{color:#00ffd5;margin-bottom:1rem;}
+    .card p{opacity:.85;font-size:.95rem;}
+
+    footer{
+      padding:3rem 8%;
+      text-align:center;
+      border-top:1px solid rgba(255,255,255,.1);
+    }
+
+    footer a{margin:0 1.2rem;color:#00ffd5;font-weight:500;}
+
+    @media(max-width:768px){.hero h1{font-size:2.4rem}}
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="cursor"></div>
+
+<div class="hero">
+  <div id="parallax">
+    <h1>ASHUTOSH <span>SHARMA</span></h1>
+    <p>B.Tech CS Student | KIET Group of Institutions</p>
+  </div>
+</div>
+
+<section>
+  <h2 class="reveal">About Me</h2>
+  <div class="grid">
+    <div class="card reveal"><h3>Profile</h3><p>B.Tech Computer Science student focused on logic building and CS fundamentals.</p></div>
+    <div class="card reveal"><h3>Skills</h3><p>C, Java<br>DSA (Basics), OOP<br>VS Code</p></div>
+    <div class="card reveal"><h3>Currently Learning</h3><p>Data Structures & Algorithms for problem solving.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="reveal">Education</h2>
+  <div class="grid">
+    <div class="card reveal"><h3>B.Tech CSE</h3><p>KIET Group of Institutions</p></div>
+    <div class="card reveal"><h3>SGPA</h3><p>7.73</p></div>
+    <div class="card reveal"><h3>Sigma Prime</h3><p>Apna College (2026)</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="reveal">Projects</h2>
+  <div class="grid">
+    <div class="card reveal"><h3>Upcoming Projects</h3><p>DSA & development projects will be added soon.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="reveal">Clubs</h2>
+  <div class="grid">
+    <div class="card reveal"><h3>Technocrates</h3><p>Active technical club member at KIET.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>Connect with me</p>
+  <a href="https://www.linkedin.com/in/ashutosh-sharma-908081327">LinkedIn</a>
+  <a href="https://github.com/ashussharma16-commits">GitHub</a>
+</footer>
+
+<script>
+const cursor=document.querySelector('.cursor');
+const colors=['#ff004c','#ff7a00','#ffe600','#00ff85','#00e5ff','#5b6cff','#b400ff'];
+const trails=[];
+
+for(let i=0;i<14;i++){
+  const t=document.createElement('div');
+  t.className='trail';
+  t.style.background=colors[i%colors.length];
+  document.body.appendChild(t);
+  trails.push(t);
+}
+
+let mouseX=0,mouseY=0;
+document.addEventListener('mousemove',e=>{
+  mouseX=e.clientX;mouseY=e.clientY;
+  cursor.style.left=mouseX+'px';
+  cursor.style.top=mouseY+'px';
+});
+
+let pos=trails.map(()=>({x:mouseX,y:mouseY}));
+function trailAnim(){
+  pos[0].x+=(mouseX-pos[0].x)*.4;
+  pos[0].y+=(mouseY-pos[0].y)*.4;
+  for(let i=1;i<pos.length;i++){
+    pos[i].x+=(pos[i-1].x-pos[i].x)*.35;
+    pos[i].y+=(pos[i-1].y-pos[i].y)*.35;
+  }
+  trails.forEach((t,i)=>{t.style.left=pos[i].x+'px';t.style.top=pos[i].y+'px';});
+  requestAnimationFrame(trailAnim);
+}
+trailAnim();
+
+const reveals=document.querySelectorAll('.reveal');
+window.addEventListener('scroll',()=>{
+  reveals.forEach(r=>{if(r.getBoundingClientRect().top<innerHeight-100)r.classList.add('active');});
+  document.getElementById('parallax').style.transform=`translateY(${scrollY*.3}px)`;
+});
+
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+canvas.width=innerWidth;canvas.height=innerHeight;
+let particles=[];
+for(let i=0;i<80;i++)particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:Math.random()-.5,vy:Math.random()-.5});
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>canvas.width)p.vx*=-1;
+    if(p.y<0||p.y>canvas.height)p.vy*=-1;
+    ctx.fillStyle='rgba(255,255,255,.4)';
+    ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>
